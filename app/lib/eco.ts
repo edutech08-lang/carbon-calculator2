@@ -218,6 +218,25 @@ export function getLevelInfo(points: number) {
   return { level: 1, name: "새싹", emoji: "🌱", color: "#4ade80", next: 100 as number | null, prev: 0 };
 }
 
+export function resetUserData(userId: string, userName: string): void {
+  setHp(userId, 100);
+
+  const ecoRecords = getEcoRecords();
+  const ecoIdx = ecoRecords.findIndex((r) => r.id === userId);
+  if (ecoIdx >= 0) ecoRecords[ecoIdx].points = 0;
+  else ecoRecords.push({ id: userId, name: userName, points: 0 });
+  localStorage.setItem("carbon_eco_points", JSON.stringify(ecoRecords));
+
+  const emissions = getEmissions();
+  const emIdx = emissions.findIndex((r) => r.id === userId);
+  if (emIdx >= 0) emissions[emIdx].total = 0;
+  localStorage.setItem("carbon_emissions", JSON.stringify(emissions));
+
+  const raw = localStorage.getItem("carbon_daily_emissions");
+  const daily: DailyRecord[] = raw ? JSON.parse(raw) : [];
+  localStorage.setItem("carbon_daily_emissions", JSON.stringify(daily.filter((r) => r.id !== userId)));
+}
+
 export const SHOP_ITEMS = [
   { id: "tree",    emoji: "🌳", name: "나무 심기",              price: 30,  hpEffect: 20,  desc: "지구에 나무를 한 그루 심어요. 탄소를 흡수해요!" },
   { id: "recycle", emoji: "♻️", name: "분리수거하기",            price: 50,  hpEffect: 30,  desc: "열심히 분리수거해서 환경을 지켜요!" },

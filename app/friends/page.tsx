@@ -132,7 +132,7 @@ export default function FriendsPage() {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 900, color: "#78350f" }}>{req.fromName}</div>
-                      <div style={{ fontSize: 11, color: "#d97706", fontWeight: 700 }}>Lv.{card.lvl.level} {card.lvl.name} · ❤️ {card.hp}/100</div>
+                      <div style={{ fontSize: 11, color: "#d97706", fontWeight: 700 }}>❤️ {card.hp}/100</div>
                     </div>
                     <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
                       <button
@@ -192,7 +192,7 @@ export default function FriendsPage() {
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 13, fontWeight: 900, color: "#14532d" }}>{u.name}</div>
-                          <div style={{ fontSize: 11, color: "#6ee7b7", fontWeight: 700 }}>Lv.{card.lvl.level} {card.lvl.name} · ❤️ {card.hp}/100</div>
+                          <div style={{ fontSize: 11, color: "#6ee7b7", fontWeight: 700 }}>❤️ {card.hp}/100</div>
                         </div>
                         {isFriend ? (
                           <button
@@ -249,7 +249,6 @@ export default function FriendsPage() {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 900, color: "#14532d" }}>{f.name}</div>
                         <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
-                          <span style={{ fontSize: 11, fontWeight: 800, color: f.lvl.color, background: `${f.lvl.color}18`, borderRadius: 8, padding: "1px 8px" }}>Lv.{f.lvl.level} {f.lvl.name}</span>
                           <span style={{ fontSize: 11, fontWeight: 800, color: "#15803d" }}>⭐ {f.pts}p</span>
                         </div>
                       </div>

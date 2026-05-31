@@ -183,7 +183,7 @@ export default function ShopPage() {
             </div>
           </div>
           <div style={{ fontSize: 13, fontWeight: 800, color: "#78350f", marginBottom: 12 }}>
-            {userName}님 · Lv.{lvl.level} {lvl.name}
+            {userName}님
           </div>
           <div style={{ padding: "0 8px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800, marginBottom: 5 }}>
@@ -207,7 +207,18 @@ export default function ShopPage() {
             return (
               <div key={item.id} style={{ background: "#fff", borderRadius: 20, padding: "16px 18px", boxShadow: "0 4px 16px rgba(0,0,0,0.06)", border: `2px solid ${owned ? "#fde68a" : "#fef3c7"}` }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
-                  <div style={{ fontSize: 44, flexShrink: 0 }}>{item.emoji}</div>
+                  <div style={{ width: 52, height: 52, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    {item.id === "tree" || item.id === "trash" || item.id === "factory" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.id === "tree" ? "/shop-tree.png" : item.id === "trash" ? "/shop-trash.png" : "/shop-factory.png"}
+                        alt={item.name}
+                        style={{ width: 52, height: 52, objectFit: "contain" }}
+                      />
+                    ) : (
+                      <span style={{ fontSize: 44 }}>{item.emoji}</span>
+                    )}
+                  </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3, flexWrap: "wrap" }}>
                       <div style={{ fontSize: 14, fontWeight: 900, color: "#78350f" }}>{item.name}</div>

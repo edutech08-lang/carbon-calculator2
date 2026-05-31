@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { getUserEcoPoints, getHp } from "./lib/eco";
+import { getUserEcoPoints, getHp, resetUserData } from "./lib/eco";
 
 type UserSession = { id: string; name: string };
 
@@ -40,6 +40,12 @@ export default function HomePage() {
     return () => window.removeEventListener("focus", onFocus);
   }, [session, refresh]);
 
+  const handleReset = () => {
+    if (!session) return;
+    resetUserData(session.id, session.name);
+    refresh(session.id);
+  };
+
   if (!session) return null;
 
   const charImage = hp > 75 ? "/earth-character.png"
@@ -51,6 +57,11 @@ export default function HomePage() {
     : hp > 50 ? { text: "우는 지구", color: "#2563eb", bg: "#dbeafe", border: "#93c5fd" }
     : hp > 25 ? { text: "아픈 지구", color: "#d97706", bg: "#fef3c7", border: "#fcd34d" }
     : { text: "위험한 지구", color: "#dc2626", bg: "#fee2e2", border: "#fca5a5" };
+
+  const charAnim = hp > 75 ? "sway 1.2s ease-in-out infinite"
+    : hp > 50 ? "sway 1.5s ease-in-out infinite"
+    : hp > 25 ? "sway 2.0s ease-in-out infinite"
+    : "sway 6s ease-in-out infinite";
 
   const hpColor = hp > 60
     ? "linear-gradient(90deg,#4ade80,#16a34a)"
@@ -146,7 +157,7 @@ export default function HomePage() {
                 style={{
                   width: 160, height: 160,
                   objectFit: "contain",
-                  animation: "sway 2s ease-in-out infinite",
+                  animation: charAnim,
                   transformOrigin: "50% 85%",
                 }}
               />
@@ -176,6 +187,33 @@ export default function HomePage() {
         </div>
 
       </div>
+
+      {/* HP 0 — 게임오버 오버레이 */}
+      {hp <= 0 && (
+        <div style={{
+          position: "fixed", inset: 0, zIndex: 100,
+          background: "rgba(0,0,0,0.82)",
+          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+          gap: 28, padding: 24, textAlign: "center",
+        }}>
+          <div style={{ fontSize: 72, lineHeight: 1 }}>💀</div>
+          <div style={{ color: "#fff", fontSize: 22, fontWeight: 900, lineHeight: 1.5, whiteSpace: "nowrap" }}>
+            당신의 지구가 오염되어 죽었습니다.<br />
+            <span style={{ color: "#86efac" }}>이번 지구는 살려 보시죠.</span>
+          </div>
+          <button
+            onClick={handleReset}
+            style={{
+              padding: "14px 40px", borderRadius: 99, border: "none",
+              background: "linear-gradient(135deg,#4ade80,#16a34a)",
+              color: "#fff", fontSize: 16, fontWeight: 900, cursor: "pointer",
+              boxShadow: "0 4px 20px rgba(74,222,128,0.4)",
+            }}
+          >
+            🌱 새 지구 시작하기
+          </button>
+        </div>
+      )}
     </main>
   );
 }
