@@ -7,6 +7,7 @@ import { addEcoPoints, getUserEcoPoints, getHp, modifyHp } from "../lib/eco";
 const GAME_WIDTH = 360;
 const GAME_HEIGHT = 480;
 const BASKET_WIDTH = 80;
+const CATCH_MARGIN = 0;             // 0 → 판정 폭이 바구니 크기(BASKET_WIDTH)와 정확히 일치
 const BASKET_HEIGHT = 50;
 const BASKET_BOTTOM = 10;
 const TRASH_SIZE = 38;
@@ -118,7 +119,7 @@ export default function MinigamePage() {
       }
 
       // 쓰레기 생성 (총 25개까지만)
-      const spawnInterval = Math.max(600, 1500 - Math.floor(spawnedRef.current / 5) * 80);
+      const spawnInterval = Math.max(280, 1300 - Math.floor(spawnedRef.current / 4) * 90);
       if (spawnedRef.current < TOTAL_TRASH && timestamp - lastSpawnRef.current > spawnInterval) {
         trashRef.current = [
           ...trashRef.current,
@@ -127,7 +128,7 @@ export default function MinigamePage() {
             x: Math.random() * (GAME_WIDTH - TRASH_SIZE),
             y: -TRASH_SIZE,
             emoji: TRASH_EMOJIS[Math.floor(Math.random() * TRASH_EMOJIS.length)],
-            speed: 2.5 + Math.random() * 1.5 + spawnedRef.current * 0.06,
+            speed: (10.5 + Math.random() * 1.5 + spawnedRef.current * 0.0325) * 1.8,
           },
         ];
         spawnedRef.current += 1;
@@ -147,8 +148,8 @@ export default function MinigamePage() {
 
         if (
           trashBottom >= basketTop &&
-          trashCenter >= basketXRef.current &&
-          trashCenter <= basketXRef.current + BASKET_WIDTH &&
+          trashCenter >= basketXRef.current + CATCH_MARGIN &&
+          trashCenter <= basketXRef.current + BASKET_WIDTH - CATCH_MARGIN &&
           ny < GAME_HEIGHT
         ) {
           // 받음 → 캐릭터 HP +5 (실제 반영)
@@ -213,14 +214,6 @@ export default function MinigamePage() {
     setBasketX(basketXRef.current);
   }, []);
 
-  const handleTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relX = ((e.touches[0].clientX - rect.left) / rect.width) * GAME_WIDTH - BASKET_WIDTH / 2;
-    basketXRef.current = Math.max(0, Math.min(GAME_WIDTH - BASKET_WIDTH, relX));
-    setBasketX(basketXRef.current);
-  }, []);
-
   const hpPct = Math.max(0, Math.min(100, charHp));
   const hpColor = hpPct > 60 ? "#16a34a" : hpPct > 30 ? "#f59e0b" : "#dc2626";
 
@@ -254,7 +247,7 @@ export default function MinigamePage() {
                 ["💔", `쓰레기 놓치기 → 캐릭터 ❤️ -${HP_LOSS} HP 차감`],
                 ["⭐", `받은 쓰레기 1개당 ${POINTS_PER_CATCH}p 획득`],
                 ["📦", `총 ${TOTAL_TRASH}개 후 자동 종료 (HP 0이면 즉시 종료)`],
-                ["🕹️", "← → 키 또는 마우스/터치로 조작"],
+                ["🕹️", "← → 화살표 키 · 화면의 ◀ ▶ 버튼 · 마우스로 조작"],
               ].map(([icon, text], i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: "#eff6ff", borderRadius: 12, padding: "10px 14px" }}>
                   <span style={{ fontSize: 18 }}>{icon}</span>
@@ -298,7 +291,6 @@ export default function MinigamePage() {
             <div
               style={{ width: "100%", maxWidth: GAME_WIDTH, aspectRatio: `${GAME_WIDTH} / ${GAME_HEIGHT}`, background: "linear-gradient(180deg, #0f172a 0%, #1e3a5f 100%)", borderRadius: 20, position: "relative", overflow: "hidden", border: "3px solid #1d4ed8", margin: "0 auto", cursor: "none", touchAction: "none" }}
               onMouseMove={handleMouseMove}
-              onTouchMove={handleTouchMove}
             >
               {/* 별 배경 */}
               {[...Array(25)].map((_, i) => (
