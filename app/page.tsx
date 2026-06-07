@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { getUserEcoPoints, getHp, resetUserData } from "./lib/eco";
+import { getUserEcoPoints, getHp, resetUserData, settleDailyRewards, msUntilMidnight, DAILY_REWARD_TARGET_KG, DAILY_REWARD_POINTS } from "./lib/eco";
 
 type UserSession = { id: string; name: string };
 
@@ -19,19 +19,43 @@ export default function HomePage() {
   const [session, setSession] = useState<UserSession | null>(null);
   const [points, setPoints] = useState(0);
   const [hp, setHpState] = useState(100);
+  const [dailyReward, setDailyReward] = useState<{ days: number; pts: number } | null>(null);
 
   const refresh = useCallback((id: string) => {
     setPoints(getUserEcoPoints(id));
     setHpState(getHp(id));
   }, []);
 
+  // 자정 일일 정산: 지난 날 배출량 15kg 미만이면 50p 지급
+  const runSettlement = useCallback((s: UserSession) => {
+    const granted = settleDailyRewards(s.id, s.name);
+    refresh(s.id);
+    if (granted.length > 0) {
+      setDailyReward({ days: granted.length, pts: granted.reduce((sum, g) => sum + g.pts, 0) });
+    }
+  }, [refresh]);
+
   useEffect(() => {
     const raw = localStorage.getItem("carbon_session");
     if (!raw) { router.replace("/login"); return; }
     const s: UserSession = JSON.parse(raw);
     setSession(s);
-    refresh(s.id);
-  }, [router, refresh]);
+    runSettlement(s); // 접속 시 지난 날 소급 정산
+  }, [router, runSettlement]);
+
+  // 앱을 켜둔 채 자정을 넘기면 그 시점에 정산 실행
+  useEffect(() => {
+    if (!session) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      timer = setTimeout(() => {
+        runSettlement(session);
+        schedule(); // 다음 자정 예약
+      }, msUntilMidnight() + 1000);
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [session, runSettlement]);
 
   useEffect(() => {
     if (!session) return;
@@ -102,6 +126,29 @@ export default function HomePage() {
           </button>
         </div>
       </div>
+
+      {/* 자정 일일 정산 보상 배너 */}
+      {dailyReward && (
+        <div style={{ maxWidth: 520, margin: "16px auto 0", padding: "0 16px" }}>
+          <div style={{ background: "linear-gradient(90deg,#16a34a,#15803d)", borderRadius: 18, padding: "12px 18px", display: "flex", alignItems: "center", gap: 12, boxShadow: "0 4px 16px rgba(22,163,74,0.3)" }}>
+            <span style={{ fontSize: 26 }}>🌙</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 900, color: "#fff" }}>
+                자정 정산 완료! ⭐ +{dailyReward.pts}p 획득
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#bbf7d0", marginTop: 2 }}>
+                {dailyReward.days === 1 ? "어제" : `${dailyReward.days}일`} 하루 배출량 {DAILY_REWARD_TARGET_KG}kg 미만 유지 (하루당 +{DAILY_REWARD_POINTS}p) 🌿
+              </div>
+            </div>
+            <button
+              onClick={() => setDailyReward(null)}
+              style={{ background: "rgba(255,255,255,0.25)", border: "none", borderRadius: 12, color: "#fff", fontSize: 12, fontWeight: 900, padding: "4px 10px", cursor: "pointer" }}
+            >
+              확인
+            </button>
+          </div>
+        </div>
+      )}
 
       <div style={{ maxWidth: 520, margin: "0 auto", padding: "16px 16px 32px", display: "flex", gap: 12, alignItems: "flex-start" }}>
 

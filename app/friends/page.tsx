@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   getFriends, removeFriend,
   sendFriendRequest, getIncomingRequests, getSentRequestIds, acceptFriendRequest, declineFriendRequest,
-  getUserEcoPoints, getHp, getLevelInfo,
+  getUserEcoPoints, getHp, getEarthState,
   FriendRequest,
 } from "../lib/eco";
 
@@ -21,8 +21,8 @@ function getFriendCard(friendId: string) {
   const user = getAllUsers().find((u) => u.id === friendId);
   const pts = getUserEcoPoints(friendId);
   const hp = getHp(friendId);
-  const lvl = getLevelInfo(pts);
-  return { id: friendId, name: user?.name ?? friendId, pts, hp, lvl };
+  const earth = getEarthState(hp);
+  return { id: friendId, name: user?.name ?? friendId, pts, hp, earth };
 }
 
 export default function FriendsPage() {
@@ -127,9 +127,8 @@ export default function FriendsPage() {
                 const card = getFriendCard(req.from);
                 return (
                   <div key={req.from} style={{ display: "flex", alignItems: "center", gap: 12, background: "#fffbeb", borderRadius: 16, padding: "12px 14px", border: "1.5px solid #fde68a" }}>
-                    <div style={{ width: 44, height: 44, borderRadius: "50%", background: `radial-gradient(circle at 35% 35%, ${card.lvl.color}30, ${card.lvl.color}60)`, border: `2px solid ${card.lvl.color}60`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>
-                      {card.lvl.emoji}
-                    </div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={card.earth.image} alt={card.earth.text} style={{ width: 44, height: 44, objectFit: "contain", flexShrink: 0 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 900, color: "#78350f" }}>{req.fromName}</div>
                       <div style={{ fontSize: 11, color: "#d97706", fontWeight: 700 }}>❤️ {card.hp}/100</div>
@@ -187,9 +186,8 @@ export default function FriendsPage() {
                     const card = getFriendCard(u.id);
                     return (
                       <div key={u.id} style={{ display: "flex", alignItems: "center", gap: 12, background: "#f0fdf4", borderRadius: 16, padding: "12px 14px", border: "1.5px solid #d1fae5" }}>
-                        <div style={{ width: 44, height: 44, borderRadius: "50%", background: `radial-gradient(circle at 35% 35%, ${card.lvl.color}30, ${card.lvl.color}60)`, border: `2px solid ${card.lvl.color}60`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, flexShrink: 0 }}>
-                          {card.lvl.emoji}
-                        </div>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={card.earth.image} alt={card.earth.text} style={{ width: 44, height: 44, objectFit: "contain", flexShrink: 0 }} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 13, fontWeight: 900, color: "#14532d" }}>{u.name}</div>
                           <div style={{ fontSize: 11, color: "#6ee7b7", fontWeight: 700 }}>❤️ {card.hp}/100</div>
@@ -242,9 +240,8 @@ export default function FriendsPage() {
                   <div key={f.id} style={{ background: "#f0fdf4", borderRadius: 18, padding: "14px 16px", border: "1.5px solid #d1fae5" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
                       <div style={{ flexShrink: 0 }}>
-                        <div style={{ width: 50, height: 50, borderRadius: "50%", background: `radial-gradient(circle at 35% 35%, ${f.lvl.color}30, ${f.lvl.color}60)`, border: `2px solid ${f.lvl.color}80`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}>
-                          {f.lvl.emoji}
-                        </div>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={f.earth.image} alt={f.earth.text} style={{ width: 50, height: 50, objectFit: "contain" }} />
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 14, fontWeight: 900, color: "#14532d" }}>{f.name}</div>

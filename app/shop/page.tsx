@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getUserEcoPoints, spendEcoPoints, getInventory, addToInventory, getLevelInfo, getHp, modifyHp, getFriends, SHOP_ITEMS } from "../lib/eco";
+import { getUserEcoPoints, spendEcoPoints, getInventory, addToInventory, getEarthState, getHp, modifyHp, getFriends, SHOP_ITEMS } from "../lib/eco";
 
 type FriendInfo = { id: string; name: string; hp: number };
 
@@ -30,6 +30,9 @@ export default function ShopPage() {
   const [pendingItem, setPendingItem] = useState<typeof SHOP_ITEMS[number] | null>(null);
   const [friends, setFriends] = useState<FriendInfo[]>([]);
 
+  // 구매 확인 모달
+  const [confirmItem, setConfirmItem] = useState<typeof SHOP_ITEMS[number] | null>(null);
+
   useEffect(() => {
     const raw = localStorage.getItem("carbon_session");
     if (!raw) { router.replace("/login"); return; }
@@ -45,6 +48,19 @@ export default function ShopPage() {
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(""), 2500);
+  };
+
+  // 확인창에서 "확인" 누르면 실제 구매 진행
+  const handleConfirmPurchase = () => {
+    if (!confirmItem) return;
+    const item = confirmItem;
+    setConfirmItem(null);
+    if (item.hpEffect < 0) {
+      // 공격 아이템 → 친구 선택 모달로
+      setPendingItem(item);
+    } else {
+      handleUseSelf(item.id, item.price, item.hpEffect);
+    }
   };
 
   // 자신에게 사용 (회복 아이템)
@@ -77,7 +93,7 @@ export default function ShopPage() {
     showToast(`💔 ${friend.name}에게 ${hpEffect}HP 공격! (${newFriendHp}/100 남음)`);
   };
 
-  const lvl = getLevelInfo(points);
+  const earth = getEarthState(hp);
   const hpBarColor = hp > 60 ? "linear-gradient(90deg,#4ade80,#16a34a)" : hp > 30 ? "linear-gradient(90deg,#fbbf24,#f97316)" : "linear-gradient(90deg,#f87171,#dc2626)";
   const hpTextColor = hp > 60 ? "#15803d" : hp > 30 ? "#d97706" : "#dc2626";
 
@@ -88,6 +104,53 @@ export default function ShopPage() {
       {toast && (
         <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#14532d", color: "#fff", borderRadius: 20, padding: "10px 24px", fontSize: 13, fontWeight: 800, zIndex: 200, boxShadow: "0 4px 20px rgba(0,0,0,0.2)", whiteSpace: "nowrap" }}>
           {toast}
+        </div>
+      )}
+
+      {/* 구매 확인 모달 */}
+      {confirmItem && (
+        <div
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 160, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}
+          onClick={() => setConfirmItem(null)}
+        >
+          <div
+            style={{ background: "#fff", borderRadius: 28, padding: "28px 24px", width: "100%", maxWidth: 340, boxShadow: "0 20px 60px rgba(0,0,0,0.3)", textAlign: "center" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ marginBottom: 10, display: "flex", justifyContent: "center", height: 64, alignItems: "center" }}>
+              {confirmItem.id === "tree" || confirmItem.id === "trash" || confirmItem.id === "factory" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={confirmItem.id === "tree" ? "/shop-tree.png" : confirmItem.id === "trash" ? "/shop-trash.png" : "/shop-factory.png"}
+                  alt={confirmItem.name}
+                  style={{ width: 64, height: 64, objectFit: "contain" }}
+                />
+              ) : (
+                <span style={{ fontSize: 56 }}>{confirmItem.emoji}</span>
+              )}
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 900, color: "#78350f", marginBottom: 6 }}>진심이십니까?</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#92400e", marginBottom: 4 }}>
+              {confirmItem.name} · <span style={{ color: "#d97706" }}>⭐ {confirmItem.price}p</span>
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 800, color: confirmItem.hpEffect > 0 ? "#16a34a" : "#dc2626", marginBottom: 20 }}>
+              {confirmItem.hpEffect > 0 ? `❤️ HP +${confirmItem.hpEffect} 회복` : `💔 친구 HP ${confirmItem.hpEffect} 공격`}
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button
+                onClick={() => setConfirmItem(null)}
+                style={{ flex: 1, padding: "13px 0", borderRadius: 14, border: "2px solid #fde68a", background: "#fffbeb", color: "#92400e", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
+              >
+                취소
+              </button>
+              <button
+                onClick={handleConfirmPurchase}
+                style={{ flex: 1, padding: "13px 0", borderRadius: 14, border: "none", background: "linear-gradient(90deg,#f59e0b,#d97706)", color: "#fff", fontWeight: 900, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 14px rgba(217,119,6,0.4)" }}
+              >
+                확인
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -178,9 +241,8 @@ export default function ShopPage() {
         <div style={{ background: "#fff", borderRadius: 24, padding: "20px", boxShadow: "0 4px 20px rgba(0,0,0,0.07)", border: "2px solid #fde68a", marginBottom: 20, textAlign: "center" }}>
           <div style={{ fontSize: 11, fontWeight: 800, color: "#f59e0b", marginBottom: 12, letterSpacing: "1px" }}>캐릭터 미리보기</div>
           <div style={{ position: "relative", display: "inline-block", marginBottom: 10 }}>
-            <div style={{ width: 90, height: 90, borderRadius: "50%", background: `radial-gradient(circle at 35% 35%, ${lvl.color}30, ${lvl.color}60)`, border: `3px solid ${lvl.color}80`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 48, margin: "0 auto", boxShadow: `0 0 0 5px ${lvl.color}15` }}>
-              {lvl.emoji}
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={earth.image} alt={earth.text} style={{ width: 90, height: 90, objectFit: "contain", margin: "0 auto", display: "block" }} />
           </div>
           <div style={{ fontSize: 13, fontWeight: 800, color: "#78350f", marginBottom: 12 }}>
             {userName}님
@@ -237,11 +299,7 @@ export default function ShopPage() {
                       <button
                         onClick={() => {
                           if (!canBuy) { showToast("포인트가 부족해요!"); return; }
-                          if (isAttack) {
-                            setPendingItem(item);
-                          } else {
-                            handleUseSelf(item.id, item.price, item.hpEffect);
-                          }
+                          setConfirmItem(item);
                         }}
                         disabled={!canBuy}
                         style={{
