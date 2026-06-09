@@ -94,15 +94,15 @@ export default function ShopPage() {
   };
 
   const earth = getEarthState(hp);
-  const hpBarColor = hp > 60 ? "linear-gradient(90deg,#4ade80,#16a34a)" : hp > 30 ? "linear-gradient(90deg,#fbbf24,#f97316)" : "linear-gradient(90deg,#f87171,#dc2626)";
-  const hpTextColor = hp > 60 ? "#15803d" : hp > 30 ? "#d97706" : "#dc2626";
+  const hpBarColor = hp > 30 ? "linear-gradient(90deg,#f87171,#dc2626)" : "linear-gradient(90deg,#ef4444,#b91c1c)";
+  const hpTextColor = hp > 30 ? "#dc2626" : "#b91c1c";
 
   return (
-    <main style={{ minHeight: "100vh", background: "linear-gradient(160deg, #fffbeb 0%, #fef3c7 50%, #fef9c3 100%)", padding: "24px 16px" }}>
+    <main style={{ minHeight: "100vh", background: "linear-gradient(160deg, #eff6ff 0%, #dbeafe 50%, #dbeafe 100%)", padding: "24px 16px" }}>
 
       {/* 토스트 */}
       {toast && (
-        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#14532d", color: "#fff", borderRadius: 20, padding: "10px 24px", fontSize: 13, fontWeight: 800, zIndex: 200, boxShadow: "0 4px 20px rgba(0,0,0,0.2)", whiteSpace: "nowrap" }}>
+        <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#1e3a8a", color: "#fff", borderRadius: 20, padding: "10px 24px", fontSize: 13, fontWeight: 800, zIndex: 200, boxShadow: "0 4px 20px rgba(0,0,0,0.2)", whiteSpace: "nowrap" }}>
           {toast}
         </div>
       )}
@@ -129,23 +129,23 @@ export default function ShopPage() {
                 <span style={{ fontSize: 56 }}>{confirmItem.emoji}</span>
               )}
             </div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: "#78350f", marginBottom: 6 }}>진심이십니까?</div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#92400e", marginBottom: 4 }}>
-              {confirmItem.name} · <span style={{ color: "#d97706" }}>⭐ {confirmItem.price}p</span>
+            <div style={{ fontSize: 20, fontWeight: 900, color: "#1e3a8a", marginBottom: 6 }}>진심이십니까?</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#1e40af", marginBottom: 4 }}>
+              {confirmItem.name} · <span style={{ color: "#2563eb" }}>⭐ {confirmItem.price}p</span>
             </div>
-            <div style={{ fontSize: 12, fontWeight: 800, color: confirmItem.hpEffect > 0 ? "#16a34a" : "#dc2626", marginBottom: 20 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: confirmItem.hpEffect > 0 ? "#2563eb" : "#dc2626", marginBottom: 20 }}>
               {confirmItem.hpEffect > 0 ? `❤️ HP +${confirmItem.hpEffect} 회복` : `💔 친구 HP ${confirmItem.hpEffect} 공격`}
             </div>
             <div style={{ display: "flex", gap: 10 }}>
               <button
                 onClick={() => setConfirmItem(null)}
-                style={{ flex: 1, padding: "13px 0", borderRadius: 14, border: "2px solid #fde68a", background: "#fffbeb", color: "#92400e", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
+                style={{ flex: 1, padding: "13px 0", borderRadius: 14, border: "2px solid #bfdbfe", background: "#eff6ff", color: "#1e40af", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
               >
                 취소
               </button>
               <button
                 onClick={handleConfirmPurchase}
-                style={{ flex: 1, padding: "13px 0", borderRadius: 14, border: "none", background: "linear-gradient(90deg,#f59e0b,#d97706)", color: "#fff", fontWeight: 900, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 14px rgba(217,119,6,0.4)" }}
+                style={{ flex: 1, padding: "13px 0", borderRadius: 14, border: "none", background: "linear-gradient(90deg,#3b82f6,#2563eb)", color: "#fff", fontWeight: 900, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 14px rgba(217,119,6,0.4)" }}
               >
                 확인
               </button>
@@ -166,20 +166,20 @@ export default function ShopPage() {
           >
             <div style={{ textAlign: "center", marginBottom: 18 }}>
               <div style={{ fontSize: 40, marginBottom: 6 }}>{pendingItem.emoji}</div>
-              <div style={{ fontSize: 16, fontWeight: 900, color: "#78350f" }}>{pendingItem.name}</div>
+              <div style={{ fontSize: 16, fontWeight: 900, color: "#1e3a8a" }}>{pendingItem.name}</div>
               <div style={{ fontSize: 12, color: "#dc2626", fontWeight: 800, marginTop: 4 }}>💔 {pendingItem.hpEffect}HP — 공격할 친구를 선택하세요</div>
             </div>
 
             {friends.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "20px 0", color: "#86efac", fontSize: 13, fontWeight: 700 }}>
+              <div style={{ textAlign: "center", padding: "20px 0", color: "#93c5fd", fontSize: 13, fontWeight: 700 }}>
                 친구가 없어요 😢<br />
-                <span style={{ fontSize: 11, color: "#d1fae5" }}>친구 페이지에서 먼저 친구를 추가해보세요!</span>
+                <span style={{ fontSize: 11, color: "#dbeafe" }}>친구 페이지에서 먼저 친구를 추가해보세요!</span>
               </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
                 {friends.map((f) => {
-                  const fHpColor = f.hp > 60 ? "#16a34a" : f.hp > 30 ? "#d97706" : "#dc2626";
-                  const fHpBg = f.hp > 60 ? "linear-gradient(90deg,#4ade80,#16a34a)" : f.hp > 30 ? "linear-gradient(90deg,#fbbf24,#f97316)" : "linear-gradient(90deg,#f87171,#dc2626)";
+                  const fHpColor = f.hp > 30 ? "#dc2626" : "#b91c1c";
+                  const fHpBg = f.hp > 30 ? "linear-gradient(90deg,#f87171,#dc2626)" : "linear-gradient(90deg,#ef4444,#b91c1c)";
                   return (
                     <button
                       key={f.id}
@@ -190,7 +190,7 @@ export default function ShopPage() {
                     >
                       <div style={{ fontSize: 28, flexShrink: 0 }}>😈</div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 900, color: "#78350f", marginBottom: 4 }}>{f.name}</div>
+                        <div style={{ fontSize: 13, fontWeight: 900, color: "#1e3a8a", marginBottom: 4 }}>{f.name}</div>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           <div style={{ flex: 1, background: "#fecaca", borderRadius: 99, height: 6, overflow: "hidden" }}>
                             <div style={{ height: "100%", borderRadius: 99, width: `${f.hp}%`, background: fHpBg }} />
@@ -209,7 +209,7 @@ export default function ShopPage() {
 
             <button
               onClick={() => setPendingItem(null)}
-              style={{ width: "100%", padding: "12px 0", borderRadius: 14, border: "2px solid #d1fae5", background: "#f0fdf4", color: "#15803d", fontWeight: 800, fontSize: 13, cursor: "pointer" }}
+              style={{ width: "100%", padding: "12px 0", borderRadius: 14, border: "2px solid #dbeafe", background: "#eff6ff", color: "#1d4ed8", fontWeight: 800, fontSize: 13, cursor: "pointer" }}
             >
               취소
             </button>
@@ -219,32 +219,32 @@ export default function ShopPage() {
 
       {/* 헤더 */}
       <div style={{ textAlign: "center", marginBottom: 24, position: "relative" }}>
-        <button onClick={() => router.push("/")} style={{ position: "absolute", top: 0, left: 0, padding: "6px 14px", borderRadius: 20, border: "1.5px solid #fcd34d", background: "#fff", color: "#92400e", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
+        <button onClick={() => router.push("/")} style={{ position: "absolute", top: 0, left: 0, padding: "6px 14px", borderRadius: 20, border: "1.5px solid #93c5fd", background: "#fff", color: "#1e40af", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
           ← 홈
         </button>
         <div style={{ position: "absolute", top: 0, right: 0, display: "flex", gap: 6 }}>
           <div style={{ background: "#fee2e2", borderRadius: 20, padding: "4px 12px" }}>
             <span style={{ fontSize: 12, fontWeight: 900, color: hpTextColor }}>❤️ {hp}/100</span>
           </div>
-          <div style={{ background: "#fef3c7", borderRadius: 20, padding: "4px 12px" }}>
-            <span style={{ fontSize: 12, fontWeight: 900, color: "#d97706" }}>⭐ {points}p</span>
+          <div style={{ background: "#dbeafe", borderRadius: 20, padding: "4px 12px" }}>
+            <span style={{ fontSize: 12, fontWeight: 900, color: "#2563eb" }}>⭐ {points}p</span>
           </div>
         </div>
         <div style={{ fontSize: 52, marginBottom: 6 }}>🏪</div>
-        <h1 style={{ fontSize: 24, fontWeight: 900, color: "#78350f", letterSpacing: "-0.5px" }}>에코 상점</h1>
-        <p style={{ fontSize: 12, color: "#f59e0b", marginTop: 4, fontWeight: 700 }}>아이템을 사용해 HP를 조절하고 캐릭터를 꾸며보세요!</p>
+        <h1 style={{ fontSize: 24, fontWeight: 900, color: "#1e3a8a", letterSpacing: "-0.5px" }}>에코 상점</h1>
+        <p style={{ fontSize: 12, color: "#3b82f6", marginTop: 4, fontWeight: 700 }}>아이템을 사용해 HP를 조절하고 캐릭터를 꾸며보세요!</p>
       </div>
 
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
 
         {/* 미리보기 + HP */}
-        <div style={{ background: "#fff", borderRadius: 24, padding: "20px", boxShadow: "0 4px 20px rgba(0,0,0,0.07)", border: "2px solid #fde68a", marginBottom: 20, textAlign: "center" }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#f59e0b", marginBottom: 12, letterSpacing: "1px" }}>캐릭터 미리보기</div>
+        <div style={{ background: "#fff", borderRadius: 24, padding: "20px", boxShadow: "0 4px 20px rgba(0,0,0,0.07)", border: "2px solid #bfdbfe", marginBottom: 20, textAlign: "center" }}>
+          <div style={{ fontSize: 11, fontWeight: 800, color: "#3b82f6", marginBottom: 12, letterSpacing: "1px" }}>캐릭터 미리보기</div>
           <div style={{ position: "relative", display: "inline-block", marginBottom: 10 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={earth.image} alt={earth.text} style={{ width: 90, height: 90, objectFit: "contain", margin: "0 auto", display: "block" }} />
           </div>
-          <div style={{ fontSize: 13, fontWeight: 800, color: "#78350f", marginBottom: 12 }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: "#1e3a8a", marginBottom: 12 }}>
             {userName}님
           </div>
           <div style={{ padding: "0 8px" }}>
@@ -267,7 +267,7 @@ export default function ShopPage() {
             const isAttack = item.hpEffect < 0;
 
             return (
-              <div key={item.id} style={{ background: "#fff", borderRadius: 20, padding: "16px 18px", boxShadow: "0 4px 16px rgba(0,0,0,0.06)", border: `2px solid ${owned ? "#fde68a" : "#fef3c7"}` }}>
+              <div key={item.id} style={{ background: "#fff", borderRadius: 20, padding: "16px 18px", boxShadow: "0 4px 16px rgba(0,0,0,0.06)", border: `2px solid ${owned ? "#bfdbfe" : "#dbeafe"}` }}>
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
                   <div style={{ width: 52, height: 52, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
                     {item.id === "tree" || item.id === "trash" || item.id === "factory" ? (
@@ -283,8 +283,8 @@ export default function ShopPage() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3, flexWrap: "wrap" }}>
-                      <div style={{ fontSize: 14, fontWeight: 900, color: "#78350f" }}>{item.name}</div>
-                      <div style={{ fontSize: 11, fontWeight: 900, color: isHeal ? "#16a34a" : "#dc2626", background: isHeal ? "#dcfce7" : "#fee2e2", borderRadius: 8, padding: "2px 8px", flexShrink: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 900, color: "#1e3a8a" }}>{item.name}</div>
+                      <div style={{ fontSize: 11, fontWeight: 900, color: isHeal ? "#2563eb" : "#dc2626", background: isHeal ? "#dbeafe" : "#fee2e2", borderRadius: 8, padding: "2px 8px", flexShrink: 0 }}>
                         {isHeal ? `❤️ +${item.hpEffect}` : `💔 ${item.hpEffect}`}
                       </div>
                       {isAttack && (
@@ -293,7 +293,7 @@ export default function ShopPage() {
                         </div>
                       )}
                     </div>
-                    <div style={{ fontSize: 11, color: "#d97706", fontWeight: 600, marginBottom: 10, lineHeight: 1.4 }}>{item.desc}</div>
+                    <div style={{ fontSize: 11, color: "#2563eb", fontWeight: 600, marginBottom: 10, lineHeight: 1.4 }}>{item.desc}</div>
 
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button
@@ -307,7 +307,7 @@ export default function ShopPage() {
                           background: canBuy
                             ? isAttack
                               ? "linear-gradient(90deg,#dc2626,#b91c1c)"
-                              : "linear-gradient(90deg,#f59e0b,#d97706)"
+                              : "linear-gradient(90deg,#3b82f6,#2563eb)"
                             : "#e5e7eb",
                           color: canBuy ? "#fff" : "#9ca3af",
                           fontWeight: 800, fontSize: 12,
@@ -327,19 +327,19 @@ export default function ShopPage() {
         </div>
 
         {/* 포인트 안내 */}
-        <div style={{ marginTop: 20, background: "#fff", borderRadius: 20, padding: "16px 20px", border: "2px solid #fde68a", textAlign: "center" }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#92400e", marginBottom: 8 }}>💡 에코포인트 획득 방법</div>
+        <div style={{ marginTop: 20, background: "#fff", borderRadius: 20, padding: "16px 20px", border: "2px solid #bfdbfe", textAlign: "center" }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "#1e40af", marginBottom: 8 }}>💡 에코포인트 획득 방법</div>
           <div style={{ display: "flex", gap: 10 }}>
-            <div style={{ flex: 1, background: "#fffbeb", borderRadius: 12, padding: "10px 8px" }}>
+            <div style={{ flex: 1, background: "#eff6ff", borderRadius: 12, padding: "10px 8px" }}>
               <div style={{ fontSize: 18, marginBottom: 4 }}>🏆</div>
-              <div style={{ fontSize: 10, fontWeight: 800, color: "#d97706" }}>랭킹 순위권</div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: "#92400e" }}>1위 +30p</div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#b45309" }}>2위 +20p / 3위 +10p</div>
+              <div style={{ fontSize: 10, fontWeight: 800, color: "#2563eb" }}>랭킹 순위권</div>
+              <div style={{ fontSize: 11, fontWeight: 900, color: "#1e40af" }}>1위 +30p</div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: "#1d4ed8" }}>2위 +20p / 3위 +10p</div>
             </div>
-            <div style={{ flex: 1, background: "#fffbeb", borderRadius: 12, padding: "10px 8px" }}>
+            <div style={{ flex: 1, background: "#eff6ff", borderRadius: 12, padding: "10px 8px" }}>
               <div style={{ fontSize: 18, marginBottom: 4 }}>🌿</div>
-              <div style={{ fontSize: 10, fontWeight: 800, color: "#d97706" }}>15kg/day 이하</div>
-              <div style={{ fontSize: 11, fontWeight: 900, color: "#92400e" }}>+20p</div>
+              <div style={{ fontSize: 10, fontWeight: 800, color: "#2563eb" }}>15kg/day 이하</div>
+              <div style={{ fontSize: 11, fontWeight: 900, color: "#1e40af" }}>+20p</div>
             </div>
           </div>
         </div>

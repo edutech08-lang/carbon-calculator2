@@ -48,28 +48,28 @@ export default function SignupPage() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", background: "linear-gradient(160deg, #f0fdf4 0%, #dcfce7 50%, #ecfdf5 100%)", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 16px" }}>
+    <main style={{ minHeight: "100vh", background: "linear-gradient(160deg, #eff6ff 0%, #dbeafe 50%, #eff6ff 100%)", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 16px" }}>
       <div style={{ width: "100%", maxWidth: 400 }}>
         {/* 헤더 */}
         <div style={{ textAlign: "center", marginBottom: 28 }}>
           <div style={{ fontSize: 56, marginBottom: 8 }}>🌱</div>
-          <h1 style={{ fontSize: 24, fontWeight: 900, color: "#14532d", letterSpacing: "-0.5px" }}>
+          <h1 style={{ fontSize: 24, fontWeight: 900, color: "#1e3a8a", letterSpacing: "-0.5px" }}>
             회원가입
           </h1>
-          <p style={{ fontSize: 13, color: "#4ade80", marginTop: 4, fontWeight: 600 }}>
+          <p style={{ fontSize: 13, color: "#60a5fa", marginTop: 4, fontWeight: 600 }}>
             지구를 위한 첫 걸음을 시작해보세요
           </p>
         </div>
 
         {/* 회원가입 카드 */}
-        <div style={{ background: "#fff", borderRadius: 24, padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)", border: "2px solid #d1fae5" }}>
-          <h2 style={{ fontSize: 18, fontWeight: 900, color: "#14532d", marginBottom: 20, textAlign: "center" }}>
+        <div style={{ background: "#fff", borderRadius: 24, padding: "28px 24px", boxShadow: "0 4px 24px rgba(0,0,0,0.08)", border: "2px solid #dbeafe" }}>
+          <h2 style={{ fontSize: 18, fontWeight: 900, color: "#1e3a8a", marginBottom: 20, textAlign: "center" }}>
             새 계정 만들기
           </h2>
 
           {/* 이름 */}
           <div style={{ marginBottom: 14 }}>
-            <label style={{ fontSize: 12, fontWeight: 700, color: "#15803d", display: "block", marginBottom: 6 }}>
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", display: "block", marginBottom: 6 }}>
               이름
             </label>
             <input
@@ -83,8 +83,8 @@ export default function SignupPage() {
 
           {/* 아이디 */}
           <div style={{ marginBottom: 14 }}>
-            <label style={{ fontSize: 12, fontWeight: 700, color: "#15803d", display: "block", marginBottom: 6 }}>
-              아이디 <span style={{ color: "#86efac", fontWeight: 500 }}>(3자 이상)</span>
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", display: "block", marginBottom: 6 }}>
+              아이디 <span style={{ color: "#93c5fd", fontWeight: 500 }}>(3자 이상)</span>
             </label>
             <input
               type="text"
@@ -97,8 +97,8 @@ export default function SignupPage() {
 
           {/* 비밀번호 */}
           <div style={{ marginBottom: 14 }}>
-            <label style={{ fontSize: 12, fontWeight: 700, color: "#15803d", display: "block", marginBottom: 6 }}>
-              비밀번호 <span style={{ color: "#86efac", fontWeight: 500 }}>(4자 이상)</span>
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", display: "block", marginBottom: 6 }}>
+              비밀번호 <span style={{ color: "#93c5fd", fontWeight: 500 }}>(4자 이상)</span>
             </label>
             <input
               type="password"
@@ -111,7 +111,7 @@ export default function SignupPage() {
 
           {/* 비밀번호 확인 */}
           <div style={{ marginBottom: 20 }}>
-            <label style={{ fontSize: 12, fontWeight: 700, color: "#15803d", display: "block", marginBottom: 6 }}>
+            <label style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", display: "block", marginBottom: 6 }}>
               비밀번호 확인
             </label>
             <input
@@ -122,7 +122,7 @@ export default function SignupPage() {
               onKeyDown={(e) => e.key === "Enter" && handleSignup()}
               style={{
                 ...inputStyle,
-                borderColor: passwordConfirm && password !== passwordConfirm ? "#fca5a5" : "#d1fae5",
+                borderColor: passwordConfirm && password !== passwordConfirm ? "#fca5a5" : "#dbeafe",
               }}
             />
             {passwordConfirm && password !== passwordConfirm && (
@@ -131,7 +131,7 @@ export default function SignupPage() {
               </p>
             )}
             {passwordConfirm && password === passwordConfirm && (
-              <p style={{ fontSize: 11, color: "#16a34a", marginTop: 4, fontWeight: 700 }}>
+              <p style={{ fontSize: 11, color: "#2563eb", marginTop: 4, fontWeight: 700 }}>
                 ✓ 비밀번호가 일치합니다
               </p>
             )}
@@ -150,8 +150,8 @@ export default function SignupPage() {
             disabled={loading}
             style={{
               width: "100%", padding: "14px 0", borderRadius: 16, border: "none",
-              background: loading ? "#d1fae5" : "linear-gradient(90deg, #16a34a, #15803d)",
-              color: loading ? "#86efac" : "#fff",
+              background: loading ? "#dbeafe" : "linear-gradient(90deg, #2563eb, #1d4ed8)",
+              color: loading ? "#93c5fd" : "#fff",
               fontWeight: 900, fontSize: 15, cursor: loading ? "not-allowed" : "pointer",
               boxShadow: loading ? "none" : "0 6px 20px rgba(22,163,74,0.4)",
               transition: "all 0.25s",
@@ -162,16 +162,16 @@ export default function SignupPage() {
 
           {/* 로그인으로 */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 0" }}>
-            <div style={{ flex: 1, height: 1, background: "#d1fae5" }} />
-            <span style={{ fontSize: 11, color: "#86efac", fontWeight: 700 }}>이미 계정이 있으신가요?</span>
-            <div style={{ flex: 1, height: 1, background: "#d1fae5" }} />
+            <div style={{ flex: 1, height: 1, background: "#dbeafe" }} />
+            <span style={{ fontSize: 11, color: "#93c5fd", fontWeight: 700 }}>이미 계정이 있으신가요?</span>
+            <div style={{ flex: 1, height: 1, background: "#dbeafe" }} />
           </div>
 
           <button
             onClick={() => router.push("/login")}
             style={{
-              width: "100%", padding: "13px 0", borderRadius: 16, border: "2px solid #86efac",
-              background: "#f0fdf4", color: "#15803d",
+              width: "100%", padding: "13px 0", borderRadius: 16, border: "2px solid #93c5fd",
+              background: "#eff6ff", color: "#1d4ed8",
               fontWeight: 900, fontSize: 14, cursor: "pointer",
               transition: "all 0.2s",
             }}
@@ -186,6 +186,6 @@ export default function SignupPage() {
 
 const inputStyle: React.CSSProperties = {
   width: "100%", padding: "12px 16px", borderRadius: 14, fontSize: 14,
-  border: "2px solid #d1fae5", outline: "none", color: "#14532d",
-  background: "#f0fdf4", fontWeight: 600,
+  border: "2px solid #dbeafe", outline: "none", color: "#1e3a8a",
+  background: "#eff6ff", fontWeight: 600,
 };

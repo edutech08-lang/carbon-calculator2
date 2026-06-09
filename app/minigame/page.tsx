@@ -29,6 +29,7 @@ type GameProps = {
   onPointsChange: (total: number) => void;
   onBackToMenu: () => void;
   goHome: () => void;
+  onDeath: () => void;
 };
 
 /* ============================ 부모 (게임 선택 허브) ============================ */
@@ -38,6 +39,7 @@ export default function MinigamePage() {
   const [userName, setUserName] = useState("");
   const [currentPoints, setCurrentPoints] = useState(0);
   const [mode, setMode] = useState<GameMode>("menu");
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     const raw = localStorage.getItem("carbon_session");
@@ -54,6 +56,12 @@ export default function MinigamePage() {
     setMode("menu");
   };
 
+  // 캐릭터 HP가 0이 되면: 토스트로 안내 후 잠시 뒤 홈으로 이동
+  const handleDeath = useCallback(() => {
+    setToast("💀 캐릭터의 HP가 0이 되어 홈으로 이동해요.");
+    setTimeout(() => router.push("/"), 1600);
+  }, [router]);
+
   const gameProps: GameProps = {
     userId,
     userName,
@@ -61,6 +69,7 @@ export default function MinigamePage() {
     onPointsChange: setCurrentPoints,
     onBackToMenu: backToMenu,
     goHome,
+    onDeath: handleDeath,
   };
 
   return (
@@ -94,7 +103,23 @@ export default function MinigamePage() {
           40%  { transform: translateY(-50%) scale(1.45); }
           100% { transform: translateY(-50%) scale(1); }
         }
+        @keyframes toastIn {
+          0%   { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+          100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
       `}</style>
+
+      {/* HP 0 → 홈 이동 안내 토스트 (화면 가운데) */}
+      {toast && (
+        <div style={{
+          position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", zIndex: 100,
+          background: "rgba(15,23,42,0.92)", color: "#fff", padding: "18px 26px", borderRadius: 18,
+          fontSize: 15, fontWeight: 800, boxShadow: "0 12px 32px rgba(0,0,0,0.35)",
+          animation: "toastIn 0.3s ease-out", maxWidth: "90%", textAlign: "center",
+        }}>
+          {toast}
+        </div>
+      )}
 
       {/* 헤더 */}
       <div style={{ textAlign: "center", marginBottom: 20, position: "relative" }}>
@@ -105,7 +130,7 @@ export default function MinigamePage() {
         </button>
         <div style={{ fontSize: 48, marginBottom: 4 }}>{mode === "sort" ? "♻️" : mode === "catch" ? "🧺" : "🎮"}</div>
         <h1 style={{ fontSize: 22, fontWeight: 900, color: "#1e3a8a" }}>
-          {mode === "sort" ? "쓰레기 분류하기" : mode === "catch" ? "쓰레기 받기" : "미니게임"}
+          {mode === "sort" ? "분리수거" : mode === "catch" ? "쓰레기 받기" : "미니게임"}
         </h1>
         <p style={{ fontSize: 12, color: "#60a5fa", marginTop: 4, fontWeight: 700 }}>
           {mode === "sort" ? "일반 / 재활용으로 척척 분류해요!"
@@ -130,7 +155,7 @@ export default function MinigamePage() {
 function GameMenu({ onPick }: { onPick: (m: GameMode) => void }) {
   const cards: { mode: GameMode; emoji: string; title: string; desc: string; accent: string }[] = [
     { mode: "catch", emoji: "🧺", title: "쓰레기 받기", desc: "하늘에서 떨어지는 쓰레기를 바구니로 받아요!", accent: "#2563eb" },
-    { mode: "sort", emoji: "♻️", title: "쓰레기 분류하기", desc: "화살표를 눌러 일반 / 재활용으로 분류해요!", accent: "#16a34a" },
+    { mode: "sort", emoji: "♻️", title: "분리수거", desc: "화살표를 눌러 일반 / 재활용으로 분류해요!", accent: "#2563eb" },
   ];
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -162,7 +187,7 @@ function GameMenu({ onPick }: { onPick: (m: GameMode) => void }) {
 type CatchState = "idle" | "starting" | "playing" | "result";
 type TrashItem = { id: number; x: number; y: number; img: string; speed: number };
 
-function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMenu, goHome }: GameProps) {
+function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMenu, goHome, onDeath }: GameProps) {
   const [gameState, setGameState] = useState<CatchState>("idle");
   const [charHp, setCharHp] = useState(100);       // 실제 캐릭터 HP (localStorage 반영)
   const [caught, setCaught] = useState(0);
@@ -185,8 +210,9 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
   const gameActiveRef = useRef(false);
   const userIdRef = useRef(userId);
   const userNameRef = useRef(userName);
+  const onDeathRef = useRef(onDeath);
 
-  useEffect(() => { userIdRef.current = userId; userNameRef.current = userName; }, [userId, userName]);
+  useEffect(() => { userIdRef.current = userId; userNameRef.current = userName; onDeathRef.current = onDeath; }, [userId, userName, onDeath]);
 
   useEffect(() => {
     const hp = getHp(userId);
@@ -205,6 +231,14 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
     onPointsChange(newTotal);
     setGameState("result");
   }, [onPointsChange]);
+
+  // 캐릭터 HP가 0이 되면 게임을 즉시 종료하고 (토스트 안내 후) 홈 화면으로 이동
+  const handleDeath = useCallback(() => {
+    if (!gameActiveRef.current) return;
+    gameActiveRef.current = false;
+    cancelAnimationFrame(frameRef.current);
+    onDeathRef.current();
+  }, []);
 
   const startGame = useCallback(() => {
     cancelAnimationFrame(frameRef.current);
@@ -313,9 +347,9 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
 
       setTrashItems([...trashRef.current]);
 
-      // 종료 조건: HP 0 이하 또는 25개 모두 처리 완료
+      // 종료 조건: HP 0 이하 → 게임 종료 후 홈으로 이동 / 25개 모두 처리 완료 → 결과 화면
       if (charHpRef.current <= 0) {
-        endGame();
+        handleDeath();
         return;
       }
       if (spawnedRef.current >= TOTAL_TRASH && trashRef.current.length === 0) {
@@ -328,7 +362,7 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
 
     frameRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frameRef.current);
-  }, [gameState, endGame]);
+  }, [gameState, endGame, handleDeath]);
 
   useEffect(() => {
     if (gameState !== "playing") return;
@@ -353,7 +387,7 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
   }, []);
 
   const hpPct = Math.max(0, Math.min(100, charHp));
-  const hpColor = hpPct > 60 ? "#16a34a" : hpPct > 30 ? "#f59e0b" : "#dc2626";
+  const hpColor = hpPct > 30 ? "#dc2626" : "#b91c1c";
 
   return (
     <div>
@@ -513,9 +547,9 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
                 <div style={{ fontSize: 11, color: "#f87171", fontWeight: 700 }}>놓친 쓰레기</div>
                 <div style={{ fontSize: 28, fontWeight: 900, color: "#dc2626", marginTop: 4 }}>{missed}</div>
               </div>
-              <div style={{ flex: 1, background: "#dcfce7", borderRadius: 18, padding: "16px 12px" }}>
-                <div style={{ fontSize: 11, color: "#4ade80", fontWeight: 700 }}>획득 포인트</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: "#16a34a", marginTop: 4 }}>+{earnedPoints}</div>
+              <div style={{ flex: 1, background: "#dbeafe", borderRadius: 18, padding: "16px 12px" }}>
+                <div style={{ fontSize: 11, color: "#60a5fa", fontWeight: 700 }}>획득 포인트</div>
+                <div style={{ fontSize: 28, fontWeight: 900, color: "#2563eb", marginTop: 4 }}>+{earnedPoints}</div>
               </div>
             </div>
 
@@ -550,7 +584,7 @@ function CatchGame({ userId, userName, currentPoints, onPointsChange, onBackToMe
   );
 }
 
-/* ============================ 게임 2: 쓰레기 분류하기 ============================ */
+/* ============================ 게임 2: 분리수거 ============================ */
 type SortState = "idle" | "starting" | "playing" | "result";
 type Category = "general" | "recycle";
 type SortItem = { img: string; name: string; category: Category; hint: string };
@@ -605,7 +639,7 @@ function buildSortQueue(n: number): SortItem[] {
   return queue;
 }
 
-function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMenu, goHome }: GameProps) {
+function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMenu, goHome, onDeath }: GameProps) {
   const [gameState, setGameState] = useState<SortState>("idle");
   const [charHp, setCharHp] = useState(100);
   const [index, setIndex] = useState(0);            // 현재 몇 번째 문제인지 (0-based)
@@ -639,8 +673,9 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
   const activeRef = useRef(false);
   const userIdRef = useRef(userId);
   const userNameRef = useRef(userName);
+  const onDeathRef = useRef(onDeath);
 
-  useEffect(() => { userIdRef.current = userId; userNameRef.current = userName; }, [userId, userName]);
+  useEffect(() => { userIdRef.current = userId; userNameRef.current = userName; onDeathRef.current = onDeath; }, [userId, userName, onDeath]);
 
   useEffect(() => {
     const hp = getHp(userId);
@@ -661,6 +696,14 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
     onPointsChange(newTotal);
     setGameState("result");
   }, [onPointsChange]);
+
+  // 캐릭터 HP가 0이 되면 게임을 즉시 종료하고 (토스트 안내 후) 홈 화면으로 이동
+  const handleDeath = useCallback(() => {
+    if (!activeRef.current) return;
+    activeRef.current = false;
+    cancelAnimationFrame(frameRef.current);
+    onDeathRef.current();
+  }, []);
 
   const startGame = useCallback(() => {
     cancelAnimationFrame(frameRef.current);
@@ -757,7 +800,7 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
         if (timestamp - feedbackStartRef.current >= SORT_FEEDBACK_MS) {
           indexRef.current += 1;
           setIndex(indexRef.current);
-          if (hpRef.current <= 0) { endGame(); return; }
+          if (hpRef.current <= 0) { handleDeath(); return; }
           phaseRef.current = "decide";   // currentRef는 이미 null → 다음 프레임에 새 쓰레기 등장
         }
       }
@@ -767,7 +810,7 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
 
     frameRef.current = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frameRef.current);
-  }, [gameState, resolve, endGame, loopKey]);
+  }, [gameState, resolve, endGame, handleDeath, loopKey]);
 
   // 전역 1분 카운트다운 — rAF 루프와 분리된 벽시계(performance.now) 기준 setInterval.
   // 게임이 시작되면(=playing) 곧바로 시간이 줄어들고, rAF 루프 상태와 무관하게 정확히 흐른다.
@@ -822,17 +865,17 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
   };
 
   const hpPct = Math.max(0, Math.min(100, charHp));
-  const hpColor = hpPct > 60 ? "#16a34a" : hpPct > 30 ? "#f59e0b" : "#dc2626";
+  const hpColor = hpPct > 30 ? "#dc2626" : "#b91c1c";
   const shown = feedback ? feedback.item : current;
 
   return (
     <div>
       {/* 시작 화면 */}
       {gameState === "idle" && (
-        <div style={{ background: "#fff", borderRadius: 28, padding: "32px 24px", boxShadow: "0 8px 32px rgba(0,0,0,0.08)", border: "2px solid #bbf7d0", textAlign: "center" }}>
+        <div style={{ background: "#fff", borderRadius: 28, padding: "32px 24px", boxShadow: "0 8px 32px rgba(0,0,0,0.08)", border: "2px solid #bfdbfe", textAlign: "center" }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>♻️</div>
-          <h2 style={{ fontSize: 20, fontWeight: 900, color: "#166534", marginBottom: 10 }}>쓰레기 분류하기 게임</h2>
-          <p style={{ fontSize: 13, color: "#22c55e", fontWeight: 700, marginBottom: 24, lineHeight: 1.7 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 900, color: "#1e40af", marginBottom: 10 }}>분리수거 게임</h2>
+          <p style={{ fontSize: 13, color: "#3b82f6", fontWeight: 700, marginBottom: 24, lineHeight: 1.7 }}>
             1분 동안 쓰레기가 계속 나와요!<br />화살표를 눌러 일반 / 재활용으로 분류해요!
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 24, textAlign: "left" }}>
@@ -846,16 +889,16 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
               ["🏆", `하나도 안 틀리고 모두 알맞게 분류하면 +${SORT_PERFECT}p 추가!`],
               ["⏱️", "제한 시간 1분! 시간이 끝나거나 HP 0이면 종료"],
             ].map(([icon, text], i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: "#f0fdf4", borderRadius: 12, padding: "10px 14px" }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, background: "#eff6ff", borderRadius: 12, padding: "10px 14px" }}>
                 <span style={{ fontSize: 18 }}>{icon}</span>
-                <span style={{ fontSize: 13, fontWeight: 700, color: "#15803d" }}>{text}</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#1d4ed8" }}>{text}</span>
               </div>
             ))}
           </div>
 
           {/* 맞힌 개수 구간별 지급 포인트 표 */}
-          <div style={{ marginBottom: 24, borderRadius: 14, overflow: "hidden", border: "2px solid #bbf7d0" }}>
-            <div style={{ display: "flex", background: "#16a34a" }}>
+          <div style={{ marginBottom: 24, borderRadius: 14, overflow: "hidden", border: "2px solid #bfdbfe" }}>
+            <div style={{ display: "flex", background: "#2563eb" }}>
               <div style={{ flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 900, color: "#fff", textAlign: "center" }}>맞힌 개수</div>
               <div style={{ flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 900, color: "#fff", textAlign: "center", borderLeft: "1px solid #ffffff55" }}>지급 포인트</div>
             </div>
@@ -865,9 +908,9 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
               ["51 ~ 60개", "70p"],
               ["61개 이상", "100p"],
             ].map(([range, point], i) => (
-              <div key={i} style={{ display: "flex", background: i % 2 === 0 ? "#f0fdf4" : "#fff" }}>
-                <div style={{ flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 700, color: "#15803d", textAlign: "center" }}>{range}</div>
-                <div style={{ flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 900, color: "#16a34a", textAlign: "center", borderLeft: "1px solid #bbf7d0" }}>{point}</div>
+              <div key={i} style={{ display: "flex", background: i % 2 === 0 ? "#eff6ff" : "#fff" }}>
+                <div style={{ flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 700, color: "#1d4ed8", textAlign: "center" }}>{range}</div>
+                <div style={{ flex: 1, padding: "10px 8px", fontSize: 13, fontWeight: 900, color: "#2563eb", textAlign: "center", borderLeft: "1px solid #bfdbfe" }}>{point}</div>
               </div>
             ))}
           </div>
@@ -878,7 +921,7 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
             </div>
             <div style={{ fontSize: 12, fontWeight: 900, color: hpColor, textAlign: "right" }}>❤️ {charHp} / 100</div>
           </div>
-          <button onClick={startGame} style={{ width: "100%", padding: "16px 0", borderRadius: 20, border: "none", background: "linear-gradient(90deg, #22c55e, #16a34a)", color: "#fff", fontWeight: 900, fontSize: 16, cursor: "pointer", boxShadow: "0 6px 20px rgba(34,197,94,0.4)" }}>
+          <button onClick={startGame} style={{ width: "100%", padding: "16px 0", borderRadius: 20, border: "none", background: "linear-gradient(90deg, #3b82f6, #2563eb)", color: "#fff", fontWeight: 900, fontSize: 16, cursor: "pointer", boxShadow: "0 6px 20px rgba(34,197,94,0.4)" }}>
             🎮 게임 시작!
           </button>
         </div>
@@ -891,7 +934,7 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
           <div style={{ marginBottom: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800, marginBottom: 5 }}>
               <span style={{ color: hpColor }}>❤️ 캐릭터 HP {charHp} / 100</span>
-              <span style={{ color: "#16a34a" }}>📦 {index}개 분류</span>
+              <span style={{ color: "#2563eb" }}>📦 {index}개 분류</span>
             </div>
             <div style={{ background: "#fecaca", borderRadius: 99, height: 10, overflow: "hidden", marginBottom: 5 }}>
               <div style={{ height: "100%", borderRadius: 99, width: `${hpPct}%`, background: `linear-gradient(90deg, ${hpColor}, ${hpColor}bb)`, transition: "width 0.2s, background 0.4s" }} />
@@ -904,18 +947,18 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
 
           {/* 남은 게임 시간 바 (1분 카운트다운, 채점 중에도 계속 흐른다) */}
           {(() => {
-            const barColor = timerPct > 40 ? "linear-gradient(90deg,#4ade80,#22c55e)"
+            const barColor = timerPct > 40 ? "linear-gradient(90deg,#60a5fa,#3b82f6)"
               : timerPct > 20 ? "linear-gradient(90deg,#fbbf24,#f59e0b)"
               : "linear-gradient(90deg,#f87171,#ef4444)";
             return (
               <div style={{ marginBottom: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, fontWeight: 800, marginBottom: 4 }}>
-                  <span style={{ color: "#15803d" }}>⏱️ 남은 시간</span>
-                  <span style={{ color: timerPct > 40 ? "#16a34a" : timerPct > 20 ? "#d97706" : "#dc2626" }}>
+                  <span style={{ color: "#1d4ed8" }}>⏱️ 남은 시간</span>
+                  <span style={{ color: timerPct > 40 ? "#2563eb" : timerPct > 20 ? "#d97706" : "#dc2626" }}>
                     {Math.ceil(timerSec)}초
                   </span>
                 </div>
-                <div style={{ background: "#dcfce7", borderRadius: 99, height: 12, overflow: "hidden", border: "1px solid #bbf7d0" }}>
+                <div style={{ background: "#dbeafe", borderRadius: 99, height: 12, overflow: "hidden", border: "1px solid #bfdbfe" }}>
                   <div style={{ height: "100%", borderRadius: 99, width: `${timerPct}%`, background: barColor, transition: "width 0.15s linear, background 0.3s" }} />
                 </div>
               </div>
@@ -923,7 +966,7 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
           })()}
 
           {/* 분류 보드 */}
-          <div style={{ width: "100%", maxWidth: GAME_WIDTH, aspectRatio: `${GAME_WIDTH} / ${GAME_HEIGHT}`, background: "linear-gradient(180deg, #064e3b 0%, #065f46 100%)", borderRadius: 20, position: "relative", overflow: "hidden", border: "3px solid #16a34a", margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <div style={{ width: "100%", maxWidth: GAME_WIDTH, aspectRatio: `${GAME_WIDTH} / ${GAME_HEIGHT}`, background: "linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%)", borderRadius: 20, position: "relative", overflow: "hidden", border: "3px solid #2563eb", margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 20 }}>
             {/* 양옆 분류함 (쓰레기가 도착하면 통통 튐) */}
             <div
               key={`binL-${index}-${feedback ? "f" : "q"}`}
@@ -984,20 +1027,20 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
                   }}>
                   <img src={shown.img} alt={shown.name} style={{ width: 96, height: 96, objectFit: "contain", filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.6))" }} />
                   {!feedback && <div style={{ marginTop: 10, fontSize: 17, fontWeight: 900, color: "#fff" }}>{shown.name}</div>}
-                  {!feedback && <div style={{ fontSize: 12, fontWeight: 700, color: "#a7f3d0", marginTop: 8 }}>어디에 버릴까요?</div>}
+                  {!feedback && <div style={{ fontSize: 12, fontWeight: 700, color: "#bfdbfe", marginTop: 8 }}>어디에 버릴까요?</div>}
                 </div>
               )}
 
               {/* 판정 텍스트 (쓰레기가 날아가는 동안 가운데 표시) */}
               {feedback && (
                 <div style={{ position: "absolute", inset: 0, zIndex: 3, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", animation: "fbPop 0.25s ease-out", pointerEvents: "none" }}>
-                  <div style={{ fontSize: 24, fontWeight: 900, color: feedback.ok ? "#86efac" : "#fca5a5" }}>
+                  <div style={{ fontSize: 24, fontWeight: 900, color: feedback.ok ? "#93c5fd" : "#fca5a5" }}>
                     {feedback.ok ? "✅ 정답!" : feedback.chosen === "timeout" ? "⏱️ 시간 초과!" : "❌ 오답!"}
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "#d1fae5", marginTop: 6 }}>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: "#dbeafe", marginTop: 6 }}>
                     정답: {CAT_EMOJI[feedback.item.category]} {CAT_LABEL[feedback.item.category]}
                   </div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#a7f3d0", marginTop: 2, padding: "0 16px" }}>{feedback.item.hint}</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#bfdbfe", marginTop: 2, padding: "0 16px" }}>{feedback.item.hint}</div>
                 </div>
               )}
             </div>
@@ -1021,7 +1064,7 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
             </button>
             <button
               onClick={() => choose("recycle")}
-              style={{ flex: 1, padding: "18px 0", borderRadius: 16, border: "2px solid #86efac", background: "#fff", fontSize: 15, cursor: "pointer", fontWeight: 900, color: "#16a34a", userSelect: "none" }}>
+              style={{ flex: 1, padding: "18px 0", borderRadius: 16, border: "2px solid #93c5fd", background: "#fff", fontSize: 15, cursor: "pointer", fontWeight: 900, color: "#2563eb", userSelect: "none" }}>
               ♻️ 재활용 ▶
             </button>
           </div>
@@ -1031,14 +1074,14 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
       {/* 결과 화면 */}
       {gameState === "result" && (
         <div style={{ textAlign: "center" }}>
-          <div style={{ background: "#fff", borderRadius: 28, padding: "32px 24px", boxShadow: "0 8px 32px rgba(0,0,0,0.08)", border: "2px solid #bbf7d0" }}>
+          <div style={{ background: "#fff", borderRadius: 28, padding: "32px 24px", boxShadow: "0 8px 32px rgba(0,0,0,0.08)", border: "2px solid #bfdbfe" }}>
             <div style={{ fontSize: 56, marginBottom: 12 }}>
               {(correct > 0 && wrong + missed === 0) ? "🏆" : earnedPoints > 0 ? "🌟" : "🌱"}
             </div>
-            <h2 style={{ fontSize: 22, fontWeight: 900, color: "#166534", marginBottom: 6 }}>
+            <h2 style={{ fontSize: 22, fontWeight: 900, color: "#1e40af", marginBottom: 6 }}>
               {(correct > 0 && wrong + missed === 0) ? "퍼펙트! 분리수거 박사!" : earnedPoints > 0 ? "잘했어요!" : "아쉬워요!"}
             </h2>
-            <p style={{ fontSize: 13, color: "#22c55e", fontWeight: 700, marginBottom: 20 }}>
+            <p style={{ fontSize: 13, color: "#3b82f6", fontWeight: 700, marginBottom: 20 }}>
               {(correct > 0 && wrong + missed === 0)
                 ? `1분 동안 ${correct}개를 모두 맞혀 보너스 포함 ${earnedPoints}p를 획득했어요!`
                 : earnedPoints > 0
@@ -1051,17 +1094,17 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
             </p>
 
             <div style={{ display: "flex", gap: 12, marginBottom: 20 }}>
-              <div style={{ flex: 1, background: "#f0fdf4", borderRadius: 18, padding: "16px 12px" }}>
-                <div style={{ fontSize: 11, color: "#4ade80", fontWeight: 700 }}>맞힌 개수</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: "#16a34a", marginTop: 4 }}>{correct}</div>
+              <div style={{ flex: 1, background: "#eff6ff", borderRadius: 18, padding: "16px 12px" }}>
+                <div style={{ fontSize: 11, color: "#60a5fa", fontWeight: 700 }}>맞힌 개수</div>
+                <div style={{ fontSize: 28, fontWeight: 900, color: "#2563eb", marginTop: 4 }}>{correct}</div>
               </div>
               <div style={{ flex: 1, background: "#fef2f2", borderRadius: 18, padding: "16px 12px" }}>
                 <div style={{ fontSize: 11, color: "#f87171", fontWeight: 700 }}>틀린 개수</div>
                 <div style={{ fontSize: 28, fontWeight: 900, color: "#dc2626", marginTop: 4 }}>{wrong + missed}</div>
               </div>
-              <div style={{ flex: 1, background: "#dcfce7", borderRadius: 18, padding: "16px 12px" }}>
-                <div style={{ fontSize: 11, color: "#4ade80", fontWeight: 700 }}>획득 포인트</div>
-                <div style={{ fontSize: 28, fontWeight: 900, color: "#16a34a", marginTop: 4 }}>+{earnedPoints}</div>
+              <div style={{ flex: 1, background: "#dbeafe", borderRadius: 18, padding: "16px 12px" }}>
+                <div style={{ fontSize: 11, color: "#60a5fa", fontWeight: 700 }}>획득 포인트</div>
+                <div style={{ fontSize: 28, fontWeight: 900, color: "#2563eb", marginTop: 4 }}>+{earnedPoints}</div>
               </div>
             </div>
 
@@ -1073,18 +1116,18 @@ function SortGame({ userId, userName, currentPoints, onPointsChange, onBackToMen
               <div style={{ fontSize: 12, fontWeight: 900, color: hpColor, textAlign: "right" }}>❤️ {charHp} / 100</div>
             </div>
 
-            <div style={{ background: "#f0fdf4", borderRadius: 14, padding: "12px 16px", marginBottom: 20 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: "#15803d" }}>현재 에코포인트: ⭐ {currentPoints}p</span>
+            <div style={{ background: "#eff6ff", borderRadius: 14, padding: "12px 16px", marginBottom: 20 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "#1d4ed8" }}>현재 에코포인트: ⭐ {currentPoints}p</span>
             </div>
 
             <div style={{ display: "flex", gap: 10 }}>
-              <button onClick={startGame} style={{ flex: 1, padding: "14px 0", borderRadius: 18, border: "none", background: "linear-gradient(90deg, #22c55e, #16a34a)", color: "#fff", fontWeight: 900, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 16px rgba(34,197,94,0.4)" }}>
+              <button onClick={startGame} style={{ flex: 1, padding: "14px 0", borderRadius: 18, border: "none", background: "linear-gradient(90deg, #3b82f6, #2563eb)", color: "#fff", fontWeight: 900, fontSize: 14, cursor: "pointer", boxShadow: "0 4px 16px rgba(34,197,94,0.4)" }}>
                 🔄 다시 도전
               </button>
-              <button onClick={onBackToMenu} style={{ flex: 1, padding: "14px 0", borderRadius: 18, border: "2px solid #bbf7d0", background: "#fff", color: "#16a34a", fontWeight: 900, fontSize: 14, cursor: "pointer" }}>
+              <button onClick={onBackToMenu} style={{ flex: 1, padding: "14px 0", borderRadius: 18, border: "2px solid #bfdbfe", background: "#fff", color: "#2563eb", fontWeight: 900, fontSize: 14, cursor: "pointer" }}>
                 🎮 게임 선택
               </button>
-              <button onClick={goHome} style={{ flex: 1, padding: "14px 0", borderRadius: 18, border: "2px solid #bbf7d0", background: "#fff", color: "#16a34a", fontWeight: 900, fontSize: 14, cursor: "pointer" }}>
+              <button onClick={goHome} style={{ flex: 1, padding: "14px 0", borderRadius: 18, border: "2px solid #bfdbfe", background: "#fff", color: "#2563eb", fontWeight: 900, fontSize: 14, cursor: "pointer" }}>
                 🏠 홈으로
               </button>
             </div>

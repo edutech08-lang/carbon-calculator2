@@ -255,7 +255,7 @@ export function declineFriendRequest(fromId: string, toId: string): void {
 
 // HP 기반 지구 캐릭터 상태 (홈 화면과 동일한 기준)
 export function getEarthState(hp: number) {
-  if (hp > 75) return { image: "/earth-character.png", text: "건강한 지구", color: "#16a34a" };
+  if (hp > 75) return { image: "/earth-character.png", text: "건강한 지구", color: "#2563eb" };
   if (hp > 50) return { image: "/earth-cry.png", text: "우는 지구", color: "#2563eb" };
   if (hp > 25) return { image: "/earth-sad.png", text: "아픈 지구", color: "#d97706" };
   return { image: "/earth-dead.png", text: "위험한 지구", color: "#dc2626" };
